@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sistema de Gestão de Equipamentos - Login</title>
+  <style>
+    :root{--accent:#2563eb;--bg:#f6f8fb;--card:#ffffff;--muted:#6b7280}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial;margin:0;background:var(--bg);color:#111}
+
+    /* ------------------ GLOBAL ------------------ */
+    *{box-sizing:border-box}
+
+    header{background:linear-gradient(90deg,var(--accent),#7c3aed);color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    header h1{margin:0;font-size:18px}
+    header button{margin-top:6px}
+
+    /* LOGIN */
+    .center{display:flex;justify-content:center;align-items:center;height:85vh;padding:16px}
+    .card{background:var(--card);padding:24px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.08);width:100%;max-width:380px}
+
+    input,select,textarea{width:100%;padding:10px;margin:8px 0;border:1px solid #ddd;border-radius:8px;font-size:16px}
+    button{padding:12px 14px;border-radius:8px;border:0;cursor:pointer;font-size:16px}
+    .btn-primary{background:var(--accent);color:#fff;width:100%}
+
+    /* DASHBOARD LAYOUT */
+    .layout{display:flex;min-height:100vh}
+    nav{width:260px;background:#fff;border-right:1px solid #eee;padding:16px}
+    nav button{display:block;width:100%;text-align:left;padding:12px;margin-bottom:8px;background:transparent;border:0;cursor:pointer;border-radius:8px;font-size:16px}
+    nav button.active{background:rgba(37,99,235,0.12)}
+
+    main{flex:1;padding:20px}
+    table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+    th,td{padding:10px;border-bottom:1px solid #eee;text-align:left}
+
+    /* ------------------ MOBILE FIRST ------------------ */
+    @media(max-width:900px){
+      .layout{flex-direction:column}
+      nav{width:100%;display:flex;overflow-x:auto;border-right:none;border-bottom:1px solid #eee}
+      nav button{flex-shrink:0;width:auto;margin-right:10px;white-space:nowrap}
+      main{padding:14px}
+    }
+
+    @media(max-width:600px){
+      header{flex-direction:column;align-items:flex-start}
+      header h1{font-size:16px;margin-bottom:6px}
+      .card{padding:18px}
+      input,select,textarea,button{font-size:15px}
+      th,td{padding:8px;font-size:14px}
+    }
+
+    /* Extra: melhor toque e botões maiores */
+    button,input,select,textarea{min-height:44px}
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="center">
+  <div class="card">
+    <h2 style="text-align:center;margin-top:0">Login</h2>
+    <input id="loginEmail" placeholder="Email" />
+    <select id="loginPerfil">
+      <option value="funcionario">Funcionário</option>
+      <option value="tecnico">Técnico</option>
+      <option value="proprietario">Proprietário</option>
+    </select>
+    <button class="btn-primary" id="loginBtn">Entrar</button>
+  </div>
+</div>
+
+<!-- DASHBOARD LAYOUT -->
+<div id="dashboard" class="hidden">
+  <header>
+    <h1 id="roleTitle">Painel</h1>
+    <button onclick="logout()" style="background:#fff;color:#000">Sair</button>
+  </header>
+  <div class="layout">
+    <nav id="sideMenu"></nav>
+    <main id="content"></main>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'gestaoSistema:v2';
+
+const DB_DEFAULT = {
+  usuarios: [
+    {id:'u1', email:'func@empresa.com', perfil:'funcionario'},
+    {id:'u2', email:'tec@empresa.com', perfil:'tecnico'},
+    {id:'u3', email:'owner@empresa.com', perfil:'proprietario'}
+  ],
+  ocorrencias: [], // {id,titulo,descricao,status,autorId,solucao}
+  equipamentos: [],
+  empresas: []
+};
+
+function load(){ return JSON.parse(localStorage.getItem(STORAGE_KEY)||JSON.stringify(DB_DEFAULT)); }
+function save(db){ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+
+let CURRENT_USER = null;
+
+// LOGIN
+loginBtn.onclick = ()=>{
+  const email = loginEmail.value.trim();
+  const perfil = loginPerfil.value;
+  const db = load();
+
+  let user = db.usuarios.find(u=>u.email===email && u.perfil===perfil);
+  if(!user){ alert('Usuário não encontrado'); return; }
+
+  CURRENT_USER = user;
+  loginPage.classList.add('hidden');
+  dashboard.classList.remove('hidden');
+  loadDashboard();
+};
+
+function logout(){ CURRENT_USER=null; location.reload(); }
+
+// DASHBOARD
+function loadDashboard(){
+  const role = CURRENT_USER.perfil;
+  const menu = document.getElementById('sideMenu');
+  const content=document.getElementById('content');
+  roleTitle.innerText = role.toUpperCase();
+
+  let buttons="";
+
+  if(role==='funcionario'){
+    buttons+=btn('home','Página Inicial');
+    buttons+=btn('equip_vinc','Equipamentos Vinculados');
+    buttons+=btn('ocorr','Registro de Ocorrências');
+  }
+
+  if(role==='tecnico'){
+    buttons+=btn('home','Página Inicial');
+    buttons+=btn('receb_oc','Registro de Ocorrências Recebidas');
+    buttons+=btn('sol','Registro de Soluções');
+  }
+
+  if(role==='proprietario'){
+    buttons+=btn('home','Página Inicial');
+    buttons+=btn('stats','Estatísticas');
+    buttons+=btn('registros','Registros');
+  }
+
+  menu.innerHTML = buttons;
+
+  document.querySelectorAll('#sideMenu button').forEach(b=>{
+    b.onclick = ()=>{ document.querySelectorAll('#sideMenu button').forEach(bb=>bb.classList.remove('active')); b.classList.add('active'); loadPage(b.dataset.page); };
+  });
+
+  loadPage('home');
+}
+
+function btn(page,label){ return `<button data-page="${page}">${label}</button>`; }
+
+// PAGES
+function loadPage(page){
+  const c=document.getElementById('content');
+  const db=load();
+  const role=CURRENT_USER.perfil;
+
+  if(page==='home'){
+    c.innerHTML = `<h2>Bem-vindo(a), ${CURRENT_USER.email}</h2>`;
+  }
+
+  if(page==='equip_vinc'){
+    c.innerHTML = `<h2>Equipamentos Vinculados</h2><p>Em breve...</p>`;
+  }
+
+  if(page==='ocorr'){
+    c.innerHTML = renderOcorrForm(db);
+  }
+
+  if(page==='receb_oc'){
+    const list = db.ocorrencias.map(o=>`<li><b>${o.titulo}</b> - ${o.descricao}</li>`).join('');
+    c.innerHTML = `<h2>Ocorrências Recebidas</h2><ul>${list}</ul>`;
+  }
+
+  if(page==='sol'){
+    c.innerHTML = `<h2>Registro de Soluções</h2><p>Em breve...</p>`;
+  }
+
+  if(page==='stats'){
+    c.innerHTML = `<h2>Estatísticas</h2><p>Total ocorrências: ${db.ocorrencias.length}</p>`;
+  }
+
+  if(page==='registros'){
+    const list = db.ocorrencias.map(o=>`<li><b>${o.titulo}</b> - ${o.descricao} <br> Solução: ${o.solucao||'—'}</li>`).join('');
+    c.innerHTML = `<h2>Registros de Ocorrências</h2><ul>${list}</ul>`;
+  }
+}
+
+function renderOcorrForm(db){
+  return `
+    <h2>Novo Registro de Ocorrência</h2>
+    <input id="occ_t" placeholder="Título" />
+    <textarea id="occ_d" placeholder="Descrição" style="width:100%;height:90px;padding:10px;margin-top:8px;border-radius:8px;border:1px solid #ddd"></textarea>
+    <button class="btn-primary" onclick="saveOcorrencia()">Salvar</button>
+  `;
+}
+
+function saveOcorrencia(){
+  const db=load();
+  const t=document.getElementById('occ_t').value;
+  const d=document.getElementById('occ_d').value;
+  if(!t||!d){alert('Preencha tudo');return;}
+
+  db.ocorrencias.push({id:'o'+Math.random(), titulo:t, descricao:d, status:'aberta', autorId:CURRENT_USER.id});
+  save(db);
+  alert('Ocorrência registrada');
+}
+</script>
+
+</body>
+</html>

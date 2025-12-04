@@ -1,0 +1,254 @@
+section.acio {
+  padding: 80px 0;
+}
+
+/* Artigos com 1 coluna */
+.acio article {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin: 24px 0;
+}
+
+/* Caixa principal */
+.acio .box-ac {
+  background-color: #a3d7f9;
+  padding: 20px;
+  border-radius: 35px;
+  display: flex;
+  flex-direction: column; /* garante que conteúdo empilha */
+  gap: 10px;
+}
+
+/* Container ícone + texto + botão */
+.acio .ico {
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* botão na ponta oposta */
+  width: 100%;
+  gap: 16px;
+}
+
+/* Info com imagem e textos */
+.acio .ico .info {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+/* imagem */
+.acio .ico img {
+  max-width: 80px;
+  border-radius: 20px;
+}
+
+/* Ícone tipo 2 */
+.acio .ico2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.acio .ico2 img {
+  max-width: 120px;
+  border-radius: 20px;
+}
+
+/* Títulos */
+.acio h2 {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  color: var(--black);
+  margin: 0;
+}
+
+/* Parágrafos */
+.acio p {
+  color: var(--black);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-weight: 500;
+  margin: 0;
+}
+
+/* Destaque */
+.acio span {
+  color: var(--roxo_vibrante);
+}
+
+/* Botão */
+.acio button {
+  background-color: transparent;
+  border: 2px solid var(--black);
+  border-radius: 5px;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  width: 190px;
+  height: 45px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--black);
+  transition: 1s;
+  cursor: pointer;
+}
+
+.acio button a {
+  text-decoration: none;
+  color: var(--black);
+}
+
+.acio button:hover {
+  background-color: var(--roxo_vibrante);
+  box-shadow: 0 0 40px 6px var(--roxo_vibrante);
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+
+/* Título principal */
+.acio h1 {
+  margin-bottom: -90px;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 45px;
+  text-align: center;
+  display: block;
+}
+
+/* BIO - estrutura */
+.bio .menu-desk .acio .box-ac {
+  background-color: #1f2230;
+  padding: 20px;
+  border-radius: 35px;
+}
+
+.bio .menu-desk .acio .ico {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.bio .menu-desk .acio .ico img {
+  max-width: 80px;
+  border-radius: 20px;
+}
+
+/* bloco texto */
+.bio .menu-desk .acio .ico .info-texto {
+  display: flex;
+  flex-direction: column; /* empilha H2 e P */
+  gap: 4px;
+  margin-left: 20px;
+}
+
+.bio .menu-desk .acio .ico h2 {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  color: var(--black);
+  margin: 0;
+}
+
+.bio .menu-desk .acio .ico p {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-weight: 500;
+  color: var(--black);
+  margin: 0;
+}
+
+.bio .menu-desk .acio .ico h2 span {
+  color: var(--black);
+}
+
+
+
+/* ======================================================
+   RESPONSIVIDADE — (TELAS MENORES)
+   ====================================================== */
+@media (max-width: 768px) {
+
+  section.acio {
+    padding: 40px 0;
+  }
+
+  .acio .box-ac {
+    padding: 16px;
+    border-radius: 28px;
+  }
+
+  /* Ícone, textos e botão passam para COLUNA */
+  .acio .ico,
+  .acio .ico2 {
+    flex-direction: column;
+    text-align: center;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .acio .ico img {
+    max-width: 70px;
+  }
+
+  .acio .ico2 img {
+    max-width: 95px;
+  }
+
+  /* textos */
+  .acio h2 {
+    font-size: 1.4rem;
+    text-align: center;
+  }
+
+  .acio p {
+    font-size: 1rem;
+    text-align: center;
+  }
+
+  /* botão centralizado */
+  .acio button {
+    width: 100%;
+    max-width: 220px;
+  }
+
+  .acio h1 {
+    font-size: 32px;
+    margin-bottom: -40px;
+  }
+
+  /* BIO ajustes */
+  .bio .menu-desk .acio .ico {
+    flex-direction: column;
+    text-align: center;
+    gap: 12px;
+  }
+
+  .bio .menu-desk .acio .ico .info-texto {
+    margin-left: 0;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .bio .menu-desk .acio .ico img {
+    max-width: 70px;
+  }
+}
+
+
+
+/* ======================================================
+   EXTRA MOBILE (TELAS MUITO PEQUENAS)
+   ====================================================== */
+@media (max-width: 480px) {
+
+  .acio h1 {
+    font-size: 26px;
+    margin-bottom: -32px;
+  }
+
+  .acio .box-ac {
+    padding: 14px;
+  }
+
+  .acio .ico img,
+  .bio .menu-desk .acio .ico img {
+    max-width: 60px;
+  }
+
+  .acio button {
+    max-width: 100%;
+  }
+}
